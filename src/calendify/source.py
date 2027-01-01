@@ -71,19 +71,31 @@ class Skola24Source(Source):
                 data, year, week, color=lesson_colors[data["guidId"]]
             )
             index = index_for_lesson(
-                lesson, blocks, check_description=False, check_color=False
+                lesson,
+                blocks,
+                check_title=False,
+                check_description=False,
+                check_color=False,
             )
-            if len(data["texts"]) <= 3 or index == None:
+            if len(data["texts"]) <= 3 or index is None:
                 if len(data["texts"]) > 3:
                     blocks.append(lesson)
                 lessons.append(lesson)
             else:
-                block_desc = blocks[index].description.split("\n")
-                lesson_desc = lesson.description.split("\n")
+                block = blocks[index]
+                if lesson.title:
+                    if not block.title:
+                        block.title = lesson.title
+                    elif lesson.title not in block.title.split(", "):
+                        block.title += f", {lesson.title}"
+                block_desc = (block.description or "").split("\n")
+                lesson_desc = (lesson.description or "").split("\n")
                 for i, desc in enumerate(lesson_desc):
-                    if block_desc[i] != desc:
+                    if i >= len(block_desc):
+                        block_desc.append(desc)
+                    elif desc and desc not in block_desc[i].split(", "):
                         block_desc[i] += f", {desc}"
-                blocks[index].description = "\n".join(block_desc)
+                block.description = "\n".join(block_desc)
         return lessons
 
     def _get_lesson_colors(self, lessons_data: dict) -> dict[str, int | None]:
