@@ -29,11 +29,15 @@ class Event:
 
 
 def index_for_lesson(
-    lesson: Event, lessons: list[Event], check_description=True, check_color=False
+    lesson: Event,
+    lessons: list[Event],
+    check_title=True,
+    check_description=True,
+    check_color=False,
 ) -> int | None:
     for i, other in enumerate(lessons):
         if (
-            lesson.title == other.title
+            (not check_title or lesson.title == other.title)
             and (not check_description or lesson.description == other.description)
             and str(lesson.start) == str(other.start)
             and str(lesson.end) == str(other.end)
